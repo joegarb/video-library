@@ -22,6 +22,7 @@ export async function fetchVideos(
   if (params.sort) url.searchParams.set('sort', params.sort);
   if (params.limit != null) url.searchParams.set('limit', String(params.limit));
   if (params.after) url.searchParams.set('after', params.after);
+  if (params.afterId) url.searchParams.set('afterId', params.afterId);
   if (params.search) url.searchParams.set('search', params.search);
   if (params.dateFrom) url.searchParams.set('dateFrom', params.dateFrom);
   if (params.dateTo) url.searchParams.set('dateTo', params.dateTo);

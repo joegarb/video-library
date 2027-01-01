@@ -22,6 +22,7 @@ describe('VideosService', () => {
 
   const mockQueryBuilder = {
     orderBy: vi.fn().mockReturnThis(),
+    addOrderBy: vi.fn().mockReturnThis(),
     take: vi.fn().mockReturnThis(),
     getMany: vi.fn(),
   };

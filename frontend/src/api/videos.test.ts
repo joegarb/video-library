@@ -38,6 +38,7 @@ describe('fetchVideos', () => {
       sort: 'created_at_desc',
       limit: 24,
       after: '2025-01-01T00:00:00Z',
+      afterId: 'v-001',
     });
 
     const calledWith = mockFetch.mock.calls[0][0] as string;
@@ -45,6 +46,7 @@ describe('fetchVideos', () => {
     expect(calledWith).toContain('sort=created_at_desc');
     expect(calledWith).toContain('limit=24');
     expect(calledWith).toContain('after=2025-01-01T00%3A00%3A00Z');
+    expect(calledWith).toContain('afterId=v-001');
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('1');
     expect(result[0].created_at).toBe('2025-01-01T00:00:00.000Z');

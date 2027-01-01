@@ -30,6 +30,12 @@ export const VideoQuerySchema = z.object({
     .describe(
       'created_at of the last video on the previous page (returns older videos for DESC sort, newer for ASC sort)',
     ),
+  afterId: z
+    .string()
+    .optional()
+    .describe(
+      'id of that same video, to page past others with the same created_at',
+    ),
   search: z
     .string()
     .optional()
