@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
 import { fetchVideos } from '../../api/videos';
-import { type Video } from 'video-library-common';
+import { type Video, type VideoQuery } from 'video-library-common';
 import VideoGalleryControls from './VideoGalleryControls';
 import VirtualizedVideoGrid from './VirtualizedVideoGrid';
 
-type SortOption = 'created_at_desc' | 'created_at_asc';
+type SortOption = VideoQuery['sort'];
 
 const PAGE_SIZE = 24;
 

@@ -1,5 +1,5 @@
 import { Button } from '@heroui/react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import VideoGallery from '../components/VideoGallery/VideoGallery';
 
 export default function Videos() {

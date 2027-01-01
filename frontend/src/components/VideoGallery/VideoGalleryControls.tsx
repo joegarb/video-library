@@ -8,8 +8,9 @@ import {
 import type { DateValue } from '@internationalized/date';
 import { parseDate } from '@internationalized/date';
 import type { RangeValue } from '@react-types/shared';
+import type { VideoQuery } from 'video-library-common';
 
-type SortOption = 'created_at_desc' | 'created_at_asc';
+type SortOption = VideoQuery['sort'];
 
 interface VideoGalleryControlsProps {
   sortOrder: SortOption;
