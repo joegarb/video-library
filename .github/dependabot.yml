@@ -15,7 +15,7 @@ updates:
       # Revisit when nestjs-zod supports Nest 12 (or is replaced).
       - dependency-name: "@nestjs/*"
         update-types: ["version-update:semver-major"]
-      # @types/node tracks the Node runtime major (currently 22); bump it by
+      # @types/node tracks the Node runtime major (currently 24); bump it by
       # hand when the runtime moves, not whenever a newer major is published.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
