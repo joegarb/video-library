@@ -30,7 +30,7 @@ describe('VideosController', () => {
       .spyOn(service, 'findAll')
       .mockResolvedValue(mockVideos);
 
-    await controller.get();
+    await controller.get({ sort: 'created_at_desc', limit: 100 });
 
     expect(findAllSpy).toHaveBeenCalledTimes(1);
   });
