@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import VirtualizedVideoGrid from './VirtualizedVideoGrid';
 
 vi.mock('@tanstack/react-virtual', () => ({
-  useVirtualizer: () => ({
+  useWindowVirtualizer: () => ({
     getVirtualItems: () => [
       {
         index: 0,
@@ -71,5 +71,19 @@ describe('VirtualizedVideoGrid', () => {
     );
 
     expect(screen.getByText('Loading more...')).toBeInTheDocument();
+    expect(mockOnLoadMore).not.toHaveBeenCalled();
+  });
+
+  it('loads more once the last row is rendered', () => {
+    render(
+      <VirtualizedVideoGrid
+        videos={mockVideos}
+        onLoadMore={mockOnLoadMore}
+        hasNextPage={true}
+        isFetchingNextPage={false}
+      />,
+    );
+
+    expect(mockOnLoadMore).toHaveBeenCalledTimes(1);
   });
 });
