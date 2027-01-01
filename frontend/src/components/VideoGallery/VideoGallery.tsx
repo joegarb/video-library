@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useDebouncedCallback } from 'use-debounce';
 import { fetchVideos } from '../../api/videos';
-import { type Video, type VideoQuery } from 'video-library-common';
+import { type VideoQuery } from 'video-library-common';
 import VideoGalleryControls from './VideoGalleryControls';
 import VirtualizedVideoGrid from './VirtualizedVideoGrid';
 
@@ -35,7 +35,7 @@ export default function VideoGallery() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteQuery<Video[]>({
+  } = useInfiniteQuery({
     queryKey: [
       'videos',
       { sort: sortOrder, search: debouncedSearchTerm, dateFrom, dateTo },
@@ -44,16 +44,16 @@ export default function VideoGallery() {
       fetchVideos({
         sort: sortOrder,
         limit: PAGE_SIZE,
-        after: pageParam as string | undefined,
+        ...pageParam,
         search: debouncedSearchTerm || undefined,
         dateFrom: dateFrom || undefined,
         dateTo: dateTo || undefined,
       }),
-    initialPageParam: undefined as string | undefined,
+    initialPageParam: {} as Pick<VideoQuery, 'after' | 'afterId'>,
     getNextPageParam: (lastPage) => {
       if (lastPage.length < PAGE_SIZE) return undefined;
       const lastVideo = lastPage[lastPage.length - 1];
-      return lastVideo?.created_at;
+      return { after: lastVideo.created_at, afterId: lastVideo.id };
     },
   });
 

@@ -14,18 +14,12 @@ export class VideosService {
   async findAll(query?: Partial<VideoQuery>): Promise<VideoEntity[]> {
     const queryBuilder = this.videoRepository.createQueryBuilder('video');
 
-    if (query?.sort) {
-      switch (query.sort) {
-        case 'created_at_asc':
-          queryBuilder.orderBy('video.created_at', 'ASC');
-          break;
-        case 'created_at_desc':
-          queryBuilder.orderBy('video.created_at', 'DESC');
-          break;
-      }
-    } else {
-      queryBuilder.orderBy('video.created_at', 'DESC');
-    }
+    const ascending = query?.sort === 'created_at_asc';
+    const direction = ascending ? 'ASC' : 'DESC';
+    // id breaks created_at ties, so the cursor below has a stable order.
+    queryBuilder
+      .orderBy('video.created_at', direction)
+      .addOrderBy('video.id', direction);
 
     if (query?.search) {
       queryBuilder.andWhere('LOWER(video.title) LIKE LOWER(:search)', {
@@ -44,15 +38,15 @@ export class VideosService {
     }
 
     if (query?.after) {
-      const afterDate = new Date(query.after);
-      if (query.sort === 'created_at_asc') {
-        queryBuilder.andWhere('video.created_at > :after', {
-          after: afterDate,
-        });
+      const op = ascending ? '>' : '<';
+      const after = new Date(query.after);
+      if (query.afterId) {
+        queryBuilder.andWhere(
+          `(video.created_at ${op} :after OR (video.created_at = :after AND video.id ${op} :afterId))`,
+          { after, afterId: query.afterId },
+        );
       } else {
-        queryBuilder.andWhere('video.created_at < :after', {
-          after: afterDate,
-        });
+        queryBuilder.andWhere(`video.created_at ${op} :after`, { after });
       }
     }
 
@@ -67,6 +61,9 @@ export class VideosService {
     // Placeholder values for most fields since we haven't implemented uploading an actual video yet
     const video = this.videoRepository.create({
       id: crypto.randomUUID(),
+      // Set here rather than by the column's SQLite default, which drops the
+      // milliseconds and so breaks timestamp comparisons in the cursor.
+      created_at: new Date(),
       title: createVideoDto.title,
       tags: createVideoDto.tags || [],
       thumbnail_url: 'https://picsum.photos/seed/placeholder/300/200',
