@@ -7,7 +7,7 @@ describe('fetchVideos', () => {
   const mockFetch = vi.fn();
 
   beforeEach(() => {
-    global.fetch = mockFetch;
+    globalThis.fetch = mockFetch;
     vi.stubEnv('VITE_API_BASE_URL', BASE_URL);
   });
 
