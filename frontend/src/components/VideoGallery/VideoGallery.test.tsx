@@ -12,7 +12,7 @@ describe('VideoGallery', () => {
   const mockFetch = vi.fn();
 
   beforeEach(() => {
-    global.fetch = mockFetch;
+    globalThis.fetch = mockFetch;
   });
 
   it('shows loading, then makes API call', async () => {
