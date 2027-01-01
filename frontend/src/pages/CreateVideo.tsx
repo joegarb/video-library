@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { Button, Input, Chip, Alert } from '@heroui/react';
 import { createVideo } from '../api/videos';
 
@@ -93,7 +93,7 @@ export default function CreateVideo() {
               value={newTag}
               onChange={(e) => setNewTag(e.target.value)}
               placeholder="Add a tag"
-              onKeyPress={(e) =>
+              onKeyDown={(e) =>
                 e.key === 'Enter' && (e.preventDefault(), handleAddTag())
               }
               className="flex-1"

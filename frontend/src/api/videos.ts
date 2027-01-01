@@ -1,25 +1,24 @@
 import { z } from 'zod';
-import { type Video, VideoSchema } from 'video-library-common';
-
-const API_BASE_URL = 'http://localhost:3000';
-
-export type GetVideosParams = {
-  sort?: 'created_at_desc' | 'created_at_asc';
-  limit?: number;
-  after?: string;
-  search?: string;
-  dateFrom?: string;
-  dateTo?: string;
-};
+import {
+  type CreateVideo,
+  type Video,
+  type VideoQuery,
+  VideoSchema,
+} from 'video-library-common';
 
 const VideosApiSchema = z.array(VideoSchema);
 
-export async function fetchVideos(
-  params: GetVideosParams = {},
-): Promise<Video[]> {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
+function videosUrl() {
+  return new URL(
+    '/videos',
+    import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000',
+  );
+}
 
-  const url = new URL('/videos', baseUrl);
+export async function fetchVideos(
+  params: Partial<VideoQuery> = {},
+): Promise<Video[]> {
+  const url = videosUrl();
   if (params.sort) url.searchParams.set('sort', params.sort);
   if (params.limit != null) url.searchParams.set('limit', String(params.limit));
   if (params.after) url.searchParams.set('after', params.after);
@@ -36,11 +35,8 @@ export async function fetchVideos(
   return VideosApiSchema.parse(data);
 }
 
-export async function createVideo(data: {
-  title: string;
-  tags?: string[];
-}): Promise<Video> {
-  const response = await fetch(`${API_BASE_URL}/videos`, {
+export async function createVideo(data: CreateVideo): Promise<Video> {
+  const response = await fetch(videosUrl(), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -52,5 +48,5 @@ export async function createVideo(data: {
     throw new Error(`Failed to create video: ${response.statusText}`);
   }
 
-  return response.json();
+  return VideoSchema.parse(await response.json());
 }

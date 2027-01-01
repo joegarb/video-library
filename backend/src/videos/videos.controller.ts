@@ -53,7 +53,7 @@ export class VideosController {
     name: 'after',
     required: false,
     description:
-      'Video ID for pagination (get videos with ID less than this for DESC sort, greater than for ASC sort)',
+      'created_at of the last video on the previous page (returns older videos for DESC sort, newer for ASC sort)',
     schema: {
       type: 'string',
     },

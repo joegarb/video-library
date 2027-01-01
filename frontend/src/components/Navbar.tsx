@@ -6,7 +6,7 @@ import {
   Button,
   Tooltip,
 } from '@heroui/react';
-import { NavLink, Link as RouterLink } from 'react-router-dom';
+import { NavLink, Link as RouterLink } from 'react-router';
 import { Moon, Sun } from 'lucide-react';
 import { useContext } from 'react';
 import { ThemeContext } from '../providers/ThemeContext';

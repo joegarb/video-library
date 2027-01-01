@@ -1,11 +1,6 @@
-import { HeroUIProvider } from '@heroui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
-import {
-  createBrowserRouter,
-  RouterProvider,
-  Navigate,
-} from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
 import MainLayout from './layouts/MainLayout';
 import Videos from './pages/Videos';
 import CreateVideo from './pages/CreateVideo';
@@ -31,14 +26,12 @@ const router = createBrowserRouter([
 export default function App() {
   const [queryClient] = useState(() => new QueryClient());
   return (
-    <HeroUIProvider>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <ErrorBoundary FallbackComponent={ErrorFallback}>
-            <RouterProvider router={router} />
-          </ErrorBoundary>
-        </ThemeProvider>
-      </QueryClientProvider>
-    </HeroUIProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <ErrorBoundary FallbackComponent={ErrorFallback}>
+          <RouterProvider router={router} />
+        </ErrorBoundary>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }
