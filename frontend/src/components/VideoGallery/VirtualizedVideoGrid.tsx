@@ -1,13 +1,19 @@
 import { Spinner } from '@heroui/react';
-import { useRef, useCallback, useState, useEffect } from 'react';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useCallback, useState, useEffect } from 'react';
+import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { type Video } from 'video-library-common';
 import VideoCard from '../VideoCard/VideoCard';
 
-const GRID_COLUMNS = 4;
 const CARD_HEIGHT = 320;
 const ROW_GAP = 16;
-const LOAD_MORE_THRESHOLD = CARD_HEIGHT * 2;
+
+// Matches Tailwind's sm/lg/xl breakpoints.
+function columnsForWidth(width: number) {
+  if (width >= 1280) return 4;
+  if (width >= 1024) return 3;
+  if (width >= 640) return 2;
+  return 1;
+}
 
 interface VirtualizedVideoGridProps {
   videos: Video[];
@@ -22,40 +28,40 @@ export default function VirtualizedVideoGrid({
   hasNextPage,
   isFetchingNextPage,
 }: VirtualizedVideoGridProps) {
-  const parentRef = useRef<HTMLDivElement>(null);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-
-  const rowVirtualizer = useVirtualizer({
-    count: Math.ceil(videos.length / GRID_COLUMNS),
-    getScrollElement: () => document.documentElement,
-    estimateSize: () => CARD_HEIGHT + ROW_GAP,
-    overscan: 5,
-  });
-
-  const handleScroll = useCallback(() => {
-    const scrollTop = document.documentElement.scrollTop;
-    const scrollHeight = document.documentElement.scrollHeight;
-    const clientHeight = document.documentElement.clientHeight;
-
-    if (scrollTop + clientHeight >= scrollHeight - LOAD_MORE_THRESHOLD) {
-      if (hasNextPage && !isFetchingNextPage && !isLoadingMore) {
-        setIsLoadingMore(true);
-        onLoadMore();
-      }
-    }
-  }, [hasNextPage, isFetchingNextPage, isLoadingMore, onLoadMore]);
+  // Distance from the top of the page, which the window virtualizer needs.
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const gridRef = useCallback((el: HTMLDivElement | null) => {
+    if (el) setScrollMargin(el.offsetTop);
+  }, []);
+  const [columns, setColumns] = useState(() =>
+    columnsForWidth(window.innerWidth),
+  );
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
+    const onResize = () => setColumns(columnsForWidth(window.innerWidth));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
-  if (isFetchingNextPage && isLoadingMore) {
-    setIsLoadingMore(false);
-  }
+  const rowCount = Math.ceil(videos.length / columns);
+  const rowVirtualizer = useWindowVirtualizer({
+    count: rowCount,
+    estimateSize: () => CARD_HEIGHT + ROW_GAP,
+    overscan: 5,
+    scrollMargin,
+  });
+  const virtualRows = rowVirtualizer.getVirtualItems();
+  const lastRowIndex = virtualRows.at(-1)?.index;
+
+  // The last row is rendered once it is within the overscan of the viewport.
+  useEffect(() => {
+    if (lastRowIndex === rowCount - 1 && hasNextPage && !isFetchingNextPage) {
+      onLoadMore();
+    }
+  }, [lastRowIndex, rowCount, hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
-    <div ref={parentRef} className="w-full">
+    <div ref={gridRef} className="w-full">
       <div
         style={{
           height: `${rowVirtualizer.getTotalSize()}px`,
@@ -63,22 +69,23 @@ export default function VirtualizedVideoGrid({
           position: 'relative',
         }}
       >
-        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-          const startIndex = virtualRow.index * GRID_COLUMNS;
-          const rowVideos = videos.slice(startIndex, startIndex + GRID_COLUMNS);
+        {virtualRows.map((virtualRow) => {
+          const startIndex = virtualRow.index * columns;
+          const rowVideos = videos.slice(startIndex, startIndex + columns);
 
           return (
             <div
-              key={virtualRow.index}
+              key={virtualRow.key}
               style={{
                 position: 'absolute',
                 top: 0,
                 left: 0,
                 width: '100%',
                 height: `${virtualRow.size}px`,
-                transform: `translateY(${virtualRow.start}px)`,
+                transform: `translateY(${virtualRow.start - scrollMargin}px)`,
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
               }}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-2 mb-4"
+              className="grid gap-4 p-2 mb-4"
             >
               {rowVideos.map((video) => (
                 <VideoCard
